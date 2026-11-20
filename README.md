@@ -2,7 +2,7 @@
 <h1>SARA</h1>
 <p><strong>Open-source WhatsApp AI agent — 20 verticals defined, 13 brains included</strong></p>
 
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%203.0-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Docker](https://img.shields.io/badge/Docker-available-2496ED?logo=docker&logoColor=white)](https://hub.docker.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -176,9 +176,9 @@ Good first issues are labeled [`good first issue`](https://github.com/Alessandro
 
 ## License
 
-SARA is licensed under [AGPL-3.0](LICENSE).
+SARA is licensed under the [Apache License 2.0](LICENSE) (since v2.0.0). You can use, modify, self-host and redistribute it, including commercially, under the terms of that license. See [NOTICE](NOTICE) for attribution and third-party notes.
 
-You can self-host and modify it freely. If you distribute a modified version, you must release the source code under the same license. For commercial licensing (use without AGPL obligations), contact [ale@get-scala.com](mailto:ale@get-scala.com).
+The agent schema SARA builds on, [`scala-agent-definitions`](https://github.com/Alessandro114/scala-agent-definitions), is also Apache-2.0.
 
 ---
 
