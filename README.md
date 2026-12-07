@@ -143,6 +143,7 @@ Key environment variables (see `.env.example` for the full list):
 | `EMBED_MODEL` | No | Embedding model — must be 1024d. Default: `mxbai-embed-large` |
 | `OLLAMA_BASE_URL` | No | Ollama URL if using local embeddings |
 | `SARA_AUTONOMY_LEVEL` | No | `OFF` / `OBSERVE` / `SEMI_AUTO` / `FULL_AUTO`. Default: `OBSERVE` |
+| `SARA_AGENT_DEFINITIONS` | No | Folder(s), colon-separated, of [scala-agent-definitions](https://github.com/Alessandro114/scala-agent-definitions) JSON files. Each becomes a selectable vertical (English prompt). Bundled brains are never overridden. |
 
 > The embedding model **must produce 1024-dimensional vectors**. Changing to a different dimension silently breaks RAG retrieval. Supported: `mxbai-embed-large`, `jina-embeddings-v3`. Do not use `nomic-embed-text` (768d).
 

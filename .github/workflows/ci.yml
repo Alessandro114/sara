@@ -29,4 +29,8 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Test
+        # Contract test against the pinned scala-agent-definitions devDependency:
+        # missing definitions must fail CI, not skip.
+        env:
+          SARA_REQUIRE_DEFINITIONS: '1'
         run: npm test
