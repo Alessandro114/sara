@@ -75,7 +75,7 @@ Be respectful, constructive, and inclusive. We're building something useful toge
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+By contributing, you agree that your contributions will be licensed under the **Apache License, Version 2.0**, as described in section 5 of that license ("Submission of Contributions").
 
 See [LICENSE](./LICENSE) for the full license text.
 

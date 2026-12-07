@@ -2,13 +2,13 @@
 <h1>SARA</h1>
 <p><strong>Open-source WhatsApp AI agent — 20 verticals defined, 13 brains included</strong></p>
 
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%203.0-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Docker](https://img.shields.io/badge/Docker-available-2496ED?logo=docker&logoColor=white)](https://hub.docker.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Stars](https://img.shields.io/github/stars/Alessandro114/sara?style=social)](https://github.com/Alessandro114/sara)
 
-**SARA is a self-hostable AI agent for WhatsApp that understands your industry. 13 industry brains included in this repo; 20 verticals are defined in the open [`@scala-ai/agent-definitions`](https://github.com/Alessandro114/scala-agent-definitions) schema (Apache-2.0), and you can write your own. 80 tool definitions in the open schema (84 with the general agent). Function calling. RAG. Multi-language.**
+**SARA is a self-hostable AI agent for WhatsApp that understands your industry. 13 industry brains included in this repo; 20 verticals are defined in the open [`scala-agent-definitions`](https://github.com/Alessandro114/scala-agent-definitions) schema (Apache-2.0), and you can write your own. 80 tool definitions in the open schema (84 with the general agent). Function calling. RAG. Multi-language.**
 
 [Documentation](#configuration) · [Cloud Version](https://get-scala.com) · [Contributing](CONTRIBUTING.md)
 
@@ -143,6 +143,7 @@ Key environment variables (see `.env.example` for the full list):
 | `EMBED_MODEL` | No | Embedding model — must be 1024d. Default: `mxbai-embed-large` |
 | `OLLAMA_BASE_URL` | No | Ollama URL if using local embeddings |
 | `SARA_AUTONOMY_LEVEL` | No | `OFF` / `OBSERVE` / `SEMI_AUTO` / `FULL_AUTO`. Default: `OBSERVE` |
+| `SARA_AGENT_DEFINITIONS` | No | Folder(s), colon-separated, of [scala-agent-definitions](https://github.com/Alessandro114/scala-agent-definitions) JSON files. Each becomes a selectable vertical (English prompt). Bundled brains are never overridden. |
 
 > The embedding model **must produce 1024-dimensional vectors**. Changing to a different dimension silently breaks RAG retrieval. Supported: `mxbai-embed-large`, `jina-embeddings-v3`. Do not use `nomic-embed-text` (768d).
 
@@ -176,9 +177,9 @@ Good first issues are labeled [`good first issue`](https://github.com/Alessandro
 
 ## License
 
-SARA is licensed under [AGPL-3.0](LICENSE).
+SARA is licensed under the [Apache License 2.0](LICENSE) (since v2.0.0). You can use, modify, self-host and redistribute it, including commercially, under the terms of that license. See [NOTICE](NOTICE) for attribution and third-party notes.
 
-You can self-host and modify it freely. If you distribute a modified version, you must release the source code under the same license. For commercial licensing (use without AGPL obligations), contact [ale@get-scala.com](mailto:ale@get-scala.com).
+The agent schema SARA builds on, [`scala-agent-definitions`](https://github.com/Alessandro114/scala-agent-definitions), is also Apache-2.0.
 
 ---
 
