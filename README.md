@@ -10,7 +10,7 @@
 
 **SARA is a self-hostable AI agent for WhatsApp that understands your industry. 13 industry brains included in this repo; 20 verticals are defined in the open [`scala-agent-definitions`](https://github.com/Alessandro114/scala-agent-definitions) schema (Apache-2.0), and you can write your own. 80 tool definitions in the open schema (84 with the general agent). Function calling. RAG. Multi-language.**
 
-[Documentation](#configuration) · [Cloud Version](https://get-scala.com) · [Contributing](CONTRIBUTING.md)
+[Quickstart](#quickstart) · [Configuration](#configuration) · [Examples](examples/) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Cloud version](https://get-scala.com)
 
 ![SARA Demo](assets/demo.gif)
 
@@ -93,10 +93,25 @@ cp .env.example .env
 docker compose up -d
 ```
 
-- Verify: `curl http://localhost:3006/api/sara/health`
-- Connect WhatsApp: open `http://localhost:3006/api/sara/qr` and scan the QR code with your WhatsApp number.
+Before `docker compose up`, also set `POSTGRES_PASSWORD`, `WAHA_API_KEY` and `SARA_API_KEY` in `.env` to your own random strings.
 
-SARA is running. Send a message to the connected number.
+**Verify**
+
+```bash
+curl http://localhost:3006/api/sara/health
+```
+
+On a fresh install without a CRM backend the status is `degraded` (`crm_contacts` missing): that is expected.
+
+**Connect WhatsApp.** The QR page is protected, so fetch it with your API key and open the file:
+
+```bash
+curl -H "x-sara-api-key: YOUR_SARA_API_KEY" http://localhost:3006/api/sara/qr -o qr.html
+```
+
+Open `qr.html` and scan the code from WhatsApp > Linked devices. Then send a message to that number.
+
+**If no QR appears**, check `docker compose logs waha`. `Client outdated (405)` means your cached WAHA image is old: run `docker compose pull waha && docker compose up -d`.
 
 ---
 
@@ -136,7 +151,7 @@ Response -> Customer
 
 ### RAG pipeline
 
-Documents are chunked and embedded with a 1024-dimension model into PostgreSQL + pgvector. At question time the query is embedded with the same model, the nearest chunks are retrieved (hybrid with BM25, `src/lib/bm25-search.ts`) and injected into the prompt as the L6 memory layer. Ingest and query must use the same model (see Configuration).
+Documents are chunked and embedded with `mistral-embed` (1024 dimensions) into PostgreSQL + pgvector. Without `MISTRAL_API_KEY`, SARA falls back to keyword search. At question time the query is embedded with the same model, the nearest chunks are retrieved (hybrid with BM25, `src/lib/bm25-search.ts`) and injected into the prompt as the L6 memory layer. Ingest and query must use the same model (see Configuration).
 
 ### Autonomy gate and risk classifier
 
@@ -167,7 +182,7 @@ Key environment variables (see `.env.example` for the full list):
 | `WAHA_URL` | Yes | WAHA instance URL (default: `http://localhost:3004`) |
 | `WAHA_API_KEY` | Yes | WAHA authentication key |
 | `SARA_VERTICALS` | No | Comma list of tool keys to keep active (e.g. `dine` for a restaurant). Empty = all verticals; other sectors get the general tools only |
-| `EMBED_MODEL` | No | Embedding model — must be 1024d. Default: `mxbai-embed-large` |
+| `MISTRAL_EMBED_MODEL` | No | Embedding model for the knowledge base (default `mistral-embed`, needs `MISTRAL_API_KEY`) |
 | `OLLAMA_BASE_URL` | No | Ollama URL if using local embeddings |
 | `SARA_AUTONOMY_LEVEL` | No | `OFF` / `OBSERVE` / `SEMI_AUTO` / `FULL_AUTO`. Default: `OBSERVE` |
 | `SARA_AGENT_DEFINITIONS` | No | Folder(s), colon-separated, of [scala-agent-definitions](https://github.com/Alessandro114/scala-agent-definitions) JSON files. Each becomes a selectable vertical (English prompt). Bundled brains are never overridden. |
@@ -197,7 +212,7 @@ Set a URL per event to have SARA POST a JSON event; an empty URL disables that e
 
 Body: `{"event": "...", "timestamp": "<ISO 8601>", "data": {...}}`, header `X-Sara-Event`. If `SARA_WEBHOOK_SECRET` is set the body is signed: `X-Sara-Signature: sha256=<HMAC-SHA256 hex>`. Failed calls (network, 5xx, 429) are retried with exponential backoff (`SARA_WEBHOOK_RETRIES`, default 3; `SARA_WEBHOOK_TIMEOUT_MS`, default 5000); other 4xx are not retried. Delivery never blocks the chat reply.
 
-> The embedding model **must produce 1024-dimensional vectors**. Changing to a different dimension silently breaks RAG retrieval. Supported: `mxbai-embed-large`, `jina-embeddings-v3`. Do not use `nomic-embed-text` (768d).
+> Ingest and query must use the same embedding model. Mixing models silently breaks retrieval.
 
 ---
 
