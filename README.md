@@ -103,13 +103,21 @@ curl http://localhost:3006/api/sara/health
 
 On a fresh install without a CRM backend the status is `degraded` (`crm_contacts` missing): that is expected.
 
-**Connect WhatsApp.** The QR page is protected, so fetch it with your API key and open the file:
+**Connect WhatsApp.** Every time a QR code is generated, the bot logs a short-lived, single-use link for it. Open that link in a browser, for example:
+
+```
+QR CODE pairing link (single use): http://localhost:3006/api/sara/qr?token=...
+```
+
+The link expires after `SARA_QR_LINK_TTL_SECONDS` (default 300 seconds) and works once; the API key is never part of the URL. Scan the code from WhatsApp > Linked devices, then send a message to that number.
+
+You can also fetch the page with your API key and open the file:
 
 ```bash
 curl -H "x-sara-api-key: YOUR_SARA_API_KEY" http://localhost:3006/api/sara/qr -o qr.html
 ```
 
-Open `qr.html` and scan the code from WhatsApp > Linked devices. Then send a message to that number.
+Open `qr.html` and scan the code.
 
 **If no QR appears**, check `docker compose logs waha`. `Client outdated (405)` means your cached WAHA image is old: run `docker compose pull waha && docker compose up -d`.
 

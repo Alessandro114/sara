@@ -12,6 +12,7 @@ import { fileURLToPath } from 'url';
 import { pool } from './config.js';
 import { registerWidgetRoutes } from './sara-widget.js';
 import QRCode from 'qrcode';
+import { consumeQrLinkToken, qrLinkTokenFromUrl } from './lib/qr-link.js';
 
 // ─── Phone number sanitization ───
 function sanitizePhone(jid: string): string {
@@ -74,6 +75,18 @@ api.addHook('preHandler', async (request, reply) => {
     if (request.url === '/api/sara/health') return;
     if (request.url.startsWith('/api/sara/widget/')) return;
 
+    // The QR pairing page is opened in a browser, which cannot send the API
+    // key header. When a QR code is generated the bot prints a short-lived,
+    // single-use link to /api/sara/qr?token=... in its logs; a valid token
+    // authorizes this one GET and is spent immediately.
+    if (request.method === 'GET') {
+        const qrToken = qrLinkTokenFromUrl(request.url);
+        if (qrToken && consumeQrLinkToken(qrToken)) {
+            (request as any).qrLinkAuth = true;
+            return;
+        }
+    }
+
     if (request.url === '/api/waha-webhook') {
         const sig = request.headers['x-sara-webhook-secret'];
         if (!WAHA_WEBHOOK_SECRET || typeof sig !== 'string' ||
@@ -110,7 +123,8 @@ api.get('/api/sara/health', async (_req, reply) => {
 });
 
 // ─── QR Code Endpoint (for WhatsApp pairing) ───
-api.get('/api/sara/qr', async (_req, reply) => {
+api.get('/api/sara/qr', async (request, reply) => {
+    const viaLink = !!(request as any).qrLinkAuth;
     const qr = (globalThis as any).__SARA_LAST_QR;
     if (!qr) {
         return reply.type('text/html').send(`
@@ -118,7 +132,7 @@ api.get('/api/sara/qr', async (_req, reply) => {
             <h1>S.A.R.A. WhatsApp Bot</h1>
             <p style="color:#888">No QR code available. The bot may already be connected or starting up.</p>
             <p style="color:#666;font-size:0.8em">Reload in a few seconds...</p>
-            <script>setTimeout(() => location.reload(), 5000)</script>
+            ${viaLink ? '' : '<script>setTimeout(() => location.reload(), 5000)</script>'}
             </body></html>`);
     }
     const qrDataUrl = await QRCode.toDataURL(qr, { width: 400, margin: 2, color: { dark: '#000000', light: '#FFFFFF' } });
@@ -128,8 +142,9 @@ api.get('/api/sara/qr', async (_req, reply) => {
 <h1>S.A.R.A. - Scan QR Code</h1>
 <p style="color:#888">Scan with WhatsApp Business &gt; Linked Devices &gt; Link a Device</p>
 <img src="${qrDataUrl}" style="margin:20px;border-radius:12px;width:400px;height:400px" alt="QR Code"/>
-<p style="color:#666;font-size:0.8em">Auto-refresh every 30 seconds</p>
-<script>setTimeout(function(){ location.reload(); }, 30000);</script>
+${viaLink
+        ? '<p style="color:#666;font-size:0.8em">One-time link</p>'
+        : '<p style="color:#666;font-size:0.8em">Auto-refresh every 30 seconds</p>\n<script>setTimeout(function(){ location.reload(); }, 30000);</script>'}
 </body></html>`);
 });
 
