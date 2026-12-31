@@ -12,6 +12,7 @@ import { fileURLToPath } from 'url';
 import { pool } from './config.js';
 import { registerWidgetRoutes } from './sara-widget.js';
 import QRCode from 'qrcode';
+import { fetchWahaQr } from './waha-adapter.js';
 import { consumeQrLinkToken, qrLinkTokenFromUrl } from './lib/qr-link.js';
 
 // ─── Phone number sanitization ───
@@ -113,7 +114,7 @@ api.get('/api/sara/health', async (_req, reply) => {
         );
         return reply.send({
             status,
-            bot: 'S.A.R.A.', version: '2.2.0',
+            bot: 'S.A.R.A.', version: '2.3.0',
             checks,
             timestamp: new Date().toISOString(),
         });
@@ -125,7 +126,9 @@ api.get('/api/sara/health', async (_req, reply) => {
 // ─── QR Code Endpoint (for WhatsApp pairing) ───
 api.get('/api/sara/qr', async (request, reply) => {
     const viaLink = !!(request as any).qrLinkAuth;
-    const qr = (globalThis as any).__SARA_LAST_QR;
+    // wwebjs pushes the code into a global; WAHA (the default engine) is asked on demand.
+    const qr = (globalThis as any).__SARA_LAST_QR
+        || ((process.env.WA_ENGINE || 'waha').toLowerCase() === 'waha' ? await fetchWahaQr() : null);
     if (!qr) {
         return reply.type('text/html').send(`
             <html><body style="background:#0A0F2C;color:#C9A84C;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column">

@@ -7,6 +7,7 @@ import https from 'https';
 import { writeFileSync } from 'fs';
 import pino from 'pino';
 import type { SockLike } from './wa-adapter.js';
+import { issueQrLink, qrLinkTtlMs } from './lib/qr-link.js';
 
 export type { SockLike };
 
@@ -201,6 +202,12 @@ async function ensureSessionStarted(): Promise<void> {
   }
 }
 
+/** Raw value of the QR code WAHA is currently showing, or null (already paired, or not ready). */
+export async function fetchWahaQr(): Promise<string | null> {
+  const info: any = await wahaFetch(`/api/${WAHA_SESSION_NAME}/auth/qr?format=raw`).catch(() => null);
+  return typeof info?.value === 'string' && info.value ? info.value : null;
+}
+
 export async function createWAHABot(): Promise<{ sock: SockLike; waitForConnection: () => Promise<void> }> {
   log.info({ url: WAHA_URL, session: WAHA_SESSION_NAME, engine: WAHA_ENGINE }, 'connecting to WAHA...');
   await ensureSessionStarted();
@@ -225,6 +232,11 @@ export async function createWAHABot(): Promise<{ sock: SockLike; waitForConnecti
       }
       log.info({ dashboard: `${WAHA_URL}/dashboard` }, 'waiting for QR scan — WAHA dashboard also shows it live');
     }
+  }
+
+  // The QR page needs the API key header, which a browser cannot send: print a one-time link.
+  if (!connected) {
+    log.info({ qrLink: issueQrLink(), expiresInSeconds: Math.round(qrLinkTtlMs() / 1000) }, 'QR CODE pairing link (single use)');
   }
 
   const sock: SockLike = {
