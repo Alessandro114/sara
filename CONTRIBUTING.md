@@ -14,20 +14,18 @@ Thanks for your interest in contributing to SARA! Here's how to get started.
 
 - **Language**: TypeScript (strict mode)
 - **Runtime**: Node.js 20+
-- **Database**: PostgreSQL 16 + pgvector
+- **Database**: PostgreSQL 15+ with pgvector
 - **Style**: Use existing code conventions — no linter config to follow, just match the patterns
 
 ## What to Contribute
 
 ### Good First Issues
 
-- Add a new vertical agent definition in `src/data/verticals/`
-- Improve language detection or translation coverage
-- Add tests for existing tool handlers
+See the issues labelled [`good first issue`](https://github.com/Alessandro114/sara/labels/good%20first%20issue) and the [roadmap](ROADMAP.md).
 
 ### Bigger Contributions
 
-- New AI provider integrations (add to the provider chain in `src/ai-providers.ts`)
+- New AI provider integrations (add to the provider chain in `src/lib/ai-providers.ts`)
 - New WhatsApp message type handlers
 - Performance improvements to RAG retrieval
 - Documentation improvements
@@ -56,18 +54,9 @@ Use descriptive branch names:
 - No `console.log` in production paths — use the project logger.
 - Commit messages in the imperative mood: `fix: …`, `feat: …`, `docs: …`.
 
-## Pricing & Commercial Content
+## Commercial content
 
-If you modify any text referencing plans or pricing, the canonical values are:
-
-| Plan   | Price         | Notes                                      |
-|--------|---------------|--------------------------------------------|
-| GROWTH | €97/month     | 5 verticals, 6 users, 30K AI credits, 14-day trial |
-| SCALE  | €197/month    | All 20 verticals, unlimited users, SARA WhatsApp |
-
-- **No FREE plan exists** — do not introduce a free tier.
-- **SARA WhatsApp is SCALE-only** — do not list it under GROWTH.
-- Do not introduce pricing text that contradicts the table above.
+Do not add prices or plans to this repository: they live on [get-scala.com](https://get-scala.com).
 
 ## Code of Conduct
 
