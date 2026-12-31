@@ -7,6 +7,7 @@ import qrcode from 'qrcode-terminal';
 import { writeFileSync, existsSync, unlinkSync, lstatSync, rmSync } from 'fs';
 import { resolve } from 'path';
 import pino from 'pino';
+import { issueQrLink, qrLinkTtlMs } from './lib/qr-link.js';
 
 const log = pino({ name: 'wa-wwebjs' });
 
@@ -141,6 +142,9 @@ export async function createWWJSBot(): Promise<{ sock: SockLike; waitForConnecti
       catch (e: any) { log.error({ err: e?.message || String(e) }, 'failed to write qr_code.txt — QR only available in logs'); }
       (globalThis as any).__SARA_LAST_QR = qr;
       log.info('QR CODE generated — scan with WhatsApp');
+      // Short-lived, single-use link for a browser: it cannot send the
+      // x-sara-api-key header, and the key must not go in the URL.
+      log.info({ qrLink: issueQrLink(), expiresInSeconds: Math.round(qrLinkTtlMs() / 1000) }, 'QR CODE pairing link (single use)');
       qrcode.generate(qr, { small: true });
       // Pairing-code alternative (often works when QR scanning fails): if SARA_PAIR_PHONE
       // is set (digits only, country code incl., e.g. 39333...), request an 8-char code to
