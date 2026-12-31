@@ -248,7 +248,7 @@ One ecosystem for running a small business with AI: SARA answers customers, Scor
 
 | If you want to | Use |
 |---|---|
-| Self-host an AI agent on WhatsApp | [SARA](https://github.com/Alessandro114/sara) (this is open source) |
+| Self-host an AI agent on WhatsApp | [SARA](https://github.com/Alessandro114/sara) (open source) |
 | A hosted WhatsApp assistant for sole traders | [OKTAVUS](https://oktavus.app) |
 | Look up a company | [Score](https://score.get-scala.com) |
 | Look up companies from your AI assistant | [score-mcp-quickstart](https://github.com/Alessandro114/score-mcp-quickstart) |
