@@ -242,6 +242,20 @@ Good first issues are labeled [`good first issue`](https://github.com/Alessandro
 
 ---
 
+## Part of the S.C.A.L.A. ecosystem
+
+One ecosystem for running a small business with AI: SARA answers customers, Score tells you who a company is, and the MCP servers let your AI assistant use them.
+
+| If you want to | Use |
+|---|---|
+| Self-host an AI agent on WhatsApp | [SARA](https://github.com/Alessandro114/sara) (this is open source) |
+| A hosted WhatsApp assistant for sole traders | [OKTAVUS](https://oktavus.app) |
+| Look up a company | [Score](https://score.get-scala.com) |
+| Look up companies from your AI assistant | [score-mcp-quickstart](https://github.com/Alessandro114/score-mcp-quickstart) |
+| Use your S.C.A.L.A. account from your AI assistant | [scala-mcp-server](https://github.com/Alessandro114/scala-mcp-server) |
+
+Everything else: [get-scala.com](https://get-scala.com)
+
 ## License
 
 SARA is licensed under the [Apache License 2.0](LICENSE) (since v2.0.0). You can use, modify, self-host and redistribute it, including commercially, under the terms of that license. See [NOTICE](NOTICE) for attribution and third-party notes.
