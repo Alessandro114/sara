@@ -3,6 +3,7 @@
 // Cross-VM API: app.get-scala.com (VM1) ←→ S.A.R.A. (VM2)
 // ═══════════════════════════════════════════════════
 import { registerMonitorRoutes } from './lib/monitor.js';
+import { runHealthChecks } from './lib/health-checks.js';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { readFileSync, existsSync } from 'fs';
@@ -93,23 +94,12 @@ api.addHook('preHandler', async (request, reply) => {
 // ─── Health Check ───
 api.get('/api/sara/health', async (_req, reply) => {
     try {
-        await pool.query('SELECT 1');
-        const checks: Record<string, string> = {};
-        try {
-            await pool.query('SELECT 1 FROM crm_contacts LIMIT 0');
-            checks.crm_contacts = 'ok';
-        } catch { checks.crm_contacts = 'missing_or_broken'; }
-        try {
-            await pool.query('SELECT 1 FROM wa_messages LIMIT 0');
-            checks.wa_messages = 'ok';
-        } catch { checks.wa_messages = 'missing_or_broken'; }
-        try {
-            await pool.query('SELECT 1 FROM sara_contact_profiles LIMIT 0');
-            checks.sara_contact_profiles = 'ok';
-        } catch { checks.sara_contact_profiles = 'missing_or_broken'; }
-        const degraded = Object.values(checks).some(v => v !== 'ok');
+        const { status, checks } = await runHealthChecks(
+            (sql) => pool.query(sql),
+            process.env.SCALA_BACKEND_URL,
+        );
         return reply.send({
-            status: degraded ? 'degraded' : 'ok',
+            status,
             bot: 'S.A.R.A.', version: '2.2.0',
             checks,
             timestamp: new Date().toISOString(),
