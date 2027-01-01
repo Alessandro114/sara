@@ -1,0 +1,234 @@
+{
+  "name": "SARA | Confirmed booking to row",
+  "nodes": [
+    {
+      "name": "SARA booking",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sara-booking",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "41ef8b85-c33e-452f-96ba-59956dd716a0",
+      "webhookId": "21c68480-08c2-43ff-b2c6-97aa42484576"
+    },
+    {
+      "name": "Sign raw body",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        230,
+        0
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "expectedHex",
+        "encoding": "hex"
+      },
+      "id": "41ef8b85-c33e-452f-96ba-59956dd716a1"
+    },
+    {
+      "name": "Verify and validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const { timingSafeEqual } = require('crypto');\nconst { headers, expectedHex } = $input.first().json;\nconst signature = headers['x-sara-signature'];\nconst reject = status => [{ json: { status } }];\n\nif (typeof signature !== 'string' || !/^sha256=[0-9a-f]{64}$/.test(signature)) return reject(401);\nif (!timingSafeEqual(Buffer.from(signature.slice(7), 'hex'), Buffer.from(expectedHex, 'hex'))) return reject(401);\n\n// Crypto verified the original bytes. Use the Webhook node's parsed JSON.\nif (headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') return reject(400);\nconst payload = $input.first().json.body;\nif (payload?.event !== 'booking.confirmed') return reject(400);\nconst { timestamp, data } = payload;\nif (typeof timestamp !== 'string' || !Number.isFinite(Date.parse(timestamp)) ||\n    typeof data?.phone !== 'string' || !data.phone.trim() ||\n    typeof data.tool !== 'string' || !data.tool.trim() || data.result == null) return reject(400);\n\nreturn [{ json: { status: 200, timestamp, phone: data.phone, tool: data.tool,\n  result: typeof data.result === 'string' ? data.result : JSON.stringify(data.result) } }];"
+      },
+      "id": "41ef8b85-c33e-452f-96ba-59956dd716a2"
+    },
+    {
+      "name": "Valid booking?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        690,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7f11e8ee-b1f7-4ee7-923d-db54de937739",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "41ef8b85-c33e-452f-96ba-59956dd716a3"
+    },
+    {
+      "name": "Booking row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        930,
+        -115
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $json.timestamp }}",
+              "id": "fd8e60be-0bb7-48a6-ab5a-cbad4194f400"
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "value": "={{ $json.phone }}",
+              "id": "fd8e60be-0bb7-48a6-ab5a-cbad4194f401"
+            },
+            {
+              "name": "tool",
+              "type": "string",
+              "value": "={{ $json.tool }}",
+              "id": "fd8e60be-0bb7-48a6-ab5a-cbad4194f402"
+            },
+            {
+              "name": "result",
+              "type": "string",
+              "value": "={{ $json.result }}",
+              "id": "fd8e60be-0bb7-48a6-ab5a-cbad4194f403"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "41ef8b85-c33e-452f-96ba-59956dd716a4"
+    },
+    {
+      "name": "Accept",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1160,
+        -115
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "41ef8b85-c33e-452f-96ba-59956dd716a5"
+    },
+    {
+      "name": "Reject",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        930,
+        115
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":false}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "41ef8b85-c33e-452f-96ba-59956dd716a6"
+    }
+  ],
+  "connections": {
+    "SARA booking": {
+      "main": [
+        [
+          {
+            "node": "Sign raw body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign raw body": {
+      "main": [
+        [
+          {
+            "node": "Verify and validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify and validate": {
+      "main": [
+        [
+          {
+            "node": "Valid booking?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid booking?": {
+      "main": [
+        [
+          {
+            "node": "Booking row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking row": {
+      "main": [
+        [
+          {
+            "node": "Accept",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}
